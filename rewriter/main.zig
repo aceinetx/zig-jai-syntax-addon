@@ -46,17 +46,35 @@ pub fn rewrite(allocator: std.mem.Allocator, code: [:0]const u8) !std.ArrayList(
                 }
             }
 
-            rewritten_code.items[first_colon.loc.start + offset] = '=';
-            rewritten_code.items[second_colon.loc.start + offset] = ' ';
-            if (is_type) {
-                rewritten_code.items[first_colon.loc.start + offset] = ':';
-                rewritten_code.items[second_colon.loc.start + offset] = '=';
+            // foo :: fn
+            // fn foo
+
+            const next_tok = tokenizer.next();
+            if (next_tok.tag == .keyword_fn and second_colon.tag == .colon) {
+                rewritten_code.items[first_colon.loc.start + offset] = ' ';
+                rewritten_code.items[second_colon.loc.start + offset] = ' ';
+
+                @memset(rewritten_code.items[ident.loc.start + offset .. ident.loc.end + offset], ' ');
+
+                const name = code[ident.loc.start..ident.loc.end];
+                const slice = try rewritten_code.addManyAt(allocator, next_tok.loc.end + offset, name.len + 1);
+                slice[0] = ' ';
+                @memcpy(slice[1..], name);
+
+                offset += name.len + 1;
+            } else {
+                rewritten_code.items[first_colon.loc.start + offset] = '=';
+                rewritten_code.items[second_colon.loc.start + offset] = ' ';
+                if (is_type) {
+                    rewritten_code.items[first_colon.loc.start + offset] = ':';
+                    rewritten_code.items[second_colon.loc.start + offset] = '=';
+                }
+
+                const slice = try rewritten_code.addManyAt(allocator, ident.loc.start + offset, specifier.len);
+                @memcpy(slice, specifier);
+
+                offset += specifier.len;
             }
-
-            const slice = try rewritten_code.addManyAt(allocator, ident.loc.start + offset, specifier.len);
-            @memcpy(slice, specifier);
-
-            offset += specifier.len;
         }
 
         // tokenizer.dump(&token);

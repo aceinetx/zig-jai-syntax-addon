@@ -5,7 +5,7 @@ pub PublicStruct :: struct {
     B :: 46;
 };
 
-pub fn main() void {
+pub main :: fn() void {
     std.log.info("Hello, World!", .{});
 
     typed_instance : PublicStruct = .{};
