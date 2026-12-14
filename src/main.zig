@@ -9,7 +9,7 @@ pub main :: fn() void {
     std.log.info("Hello, World!", .{});
 
     typed_instance : PublicStruct = .{};
-     _ = &typed_instance;
+    _ = &typed_instance;
 
     std.log.info("{} + {} = {}", .{
         PublicStruct.A,
